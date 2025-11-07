@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jantar de Natal - Mesas</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; background-color: #f8f8f8; }
+    h1 { color: darkred; }
+    .mesas { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+    .mesa {
+      background: white; border: 2px solid #ccc; border-radius: 10px;
+      padding: 10px; width: 250px;
+    }
+    .lugares { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .lugar {
+      background: #eee; padding: 5px; border-radius: 5px; cursor: pointer;
+    }
+    .ocupado { background: #ffcaca; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <h1>🍽️ Jantar de Natal - Mesas</h1>
+  <p>Clica num lugar livre para registar o teu nome!</p>
+  <div class="mesas" id="mesas"></div>
+
+  <script>
+    const mesasContainer = document.getElementById("mesas");
+    const mesas = 7, lugares = 9;
+    let estado = JSON.parse(localStorage.getItem("mesasNatal")) || Array.from({length: mesas}, () => Array(lugares).fill(""));
+
+    function desenhar() {
+      mesasContainer.innerHTML = "";
+      estado.forEach((mesa, i) => {
+        const divMesa = document.createElement("div");
+        divMesa.className = "mesa";
+        divMesa.innerHTML = `<h3>Mesa ${i + 1}</h3>`;
+        const divLugares = document.createElement("div");
+        divLugares.className = "lugares";
+
+        mesa.forEach((nome, j) => {
+          const lugar = document.createElement("div");
+          lugar.className = "lugar" + (nome ? " ocupado" : "");
+          lugar.textContent = nome || `Lugar ${j + 1}`;
+          lugar.onclick = () => {
+            if (!nome) {
+              const nomePessoa = prompt("Escreve o teu nome:");
+              if (nomePessoa) {
+                estado[i][j] = nomePessoa;
+                localStorage.setItem("mesasNatal", JSON.stringify(estado));
+                desenhar();
+              }
+            }
+          };
+          divLugares.appendChild(lugar);
+        });
+
+        divMesa.appendChild(divLugares);
+        mesasContainer.appendChild(divMesa);
+      });
+    }
+
+    desenhar();
+  </script>
+</body>
+</html>
